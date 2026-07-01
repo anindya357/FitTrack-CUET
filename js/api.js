@@ -174,6 +174,17 @@ const api = {
             body: JSON.stringify(userData)
         });
     },
+
+    async getUserSettings() {
+        return await apiRequest(API_ENDPOINTS.settings);
+    },
+
+    async updateUserSettings(settingsData) {
+        return await apiRequest(API_ENDPOINTS.settings, {
+            method: 'PUT',
+            body: JSON.stringify(settingsData)
+        });
+    },
     
     async changePassword(passwordData) {
         return await apiRequest(`${API_ENDPOINTS.profile}/change-password`, {
