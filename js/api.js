@@ -2,9 +2,8 @@
 // API Configuration & Helper Functions
 // ===========================
 
-const API_BASE_URL = 'http://localhost:8000/api';
-
-//const API_BASE_URL = '/api';
+//const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = '/api';
 // API Endpoints
 const API_ENDPOINTS = {
     // Auth
@@ -18,15 +17,16 @@ const API_ENDPOINTS = {
     users: `${API_BASE_URL}/users/`,
     profile: `${API_BASE_URL}/users/me`,
     settings: `${API_BASE_URL}/users/me/settings`,
-
+    
     // Workouts
     workouts: `${API_BASE_URL}/workouts/`,
-
+    
     // Diet
     diet: `${API_BASE_URL}/diet/`,
-
+    
     // Medical Profile
     medicalProfile: `${API_BASE_URL}/medical-profile/`,
+    
     // Equipment
     equipment: `${API_BASE_URL}/equipment/`,
     equipmentCategories: `${API_BASE_URL}/equipment/categories`,
@@ -43,7 +43,7 @@ const API_ENDPOINTS = {
     
     // Notifications
     notifications: `${API_BASE_URL}/notifications/`,
-    notificationStats: `${API_BASE_URL}/notifications/stats`,
+    notificationStats: `${API_BASE_URL}/notifications/stats`
 };
 
 // Get auth token from localStorage
@@ -58,7 +58,9 @@ function setAuthToken(token) {
 
 // Remove auth token from localStorage
 function removeAuthToken() {
-    localStorage.clear(); // Complete wipe for security and data isolation
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userData');
+    localStorage.removeItem('isLoggedIn');
 }
 
 // Check if user is logged in
@@ -139,9 +141,6 @@ async function apiRequest(url, options = {}) {
 const api = {
     // Auth
     async login(studentId, password) {
-        // Clear old session's local storage data securely before starting a new session
-        localStorage.clear();
-        
         const response = await apiRequest(API_ENDPOINTS.login, {
             method: 'POST',
             body: JSON.stringify({ student_id: studentId, password: password })
@@ -154,15 +153,14 @@ const api = {
     },
     
     async register(userData) {
-        // Clear old session's local storage data securely
-        localStorage.clear();
-        
         const response = await apiRequest(API_ENDPOINTS.register, {
             method: 'POST',
             body: JSON.stringify(userData)
         });
         
-        // No longer setting auth token automatically as email verification is required.
+        setAuthToken(response.access_token);
+        setUserData(response.user);
+        
         return response;
     },
     
@@ -176,18 +174,7 @@ const api = {
             body: JSON.stringify(userData)
         });
     },
-
-    async getUserSettings() {
-        return await apiRequest(API_ENDPOINTS.settings);
-    },
-
-    async updateUserSettings(settingsData) {
-        return await apiRequest(API_ENDPOINTS.settings, {
-            method: 'PUT',
-            body: JSON.stringify(settingsData)
-        });
-    },
-
+    
     async changePassword(passwordData) {
         return await apiRequest(`${API_ENDPOINTS.profile}/change-password`, {
             method: 'POST',
@@ -217,37 +204,38 @@ const api = {
     },
     
     async getWorkout(id) {
-        return await apiRequest(`${API_ENDPOINTS.workouts}${id}`);
+        return await apiRequest(`${API_ENDPOINTS.workouts}/${id}`);
     },
-
+    
     async createWorkout(workoutData) {
         return await apiRequest(API_ENDPOINTS.workouts, {
             method: 'POST',
             body: JSON.stringify(workoutData)
         });
     },
-
+    
     async updateWorkout(id, workoutData) {
-        return await apiRequest(`${API_ENDPOINTS.workouts}${id}`, {
+        return await apiRequest(`${API_ENDPOINTS.workouts}/${id}`, {
             method: 'PUT',
             body: JSON.stringify(workoutData)
         });
     },
-
+    
     async deleteWorkout(id) {
-        return await apiRequest(`${API_ENDPOINTS.workouts}${id}`, {
+        return await apiRequest(`${API_ENDPOINTS.workouts}/${id}`, {
             method: 'DELETE'
         });
     },
-
+    
     async startWorkout(id) {
-        return await apiRequest(`${API_ENDPOINTS.workouts}${id}/start`, {
+        return await apiRequest(`${API_ENDPOINTS.workouts}/${id}/start`, {
             method: 'POST'
         });
     },
-
+    
     async completeWorkout(id, data = {}) {
-        return await apiRequest(`${API_ENDPOINTS.workouts}${id}/complete`, {
+        return await apiRequest(`${API_ENDPOINTS.workouts}/${id}/complete`, {
+            method: 'POST',
             body: JSON.stringify(data)
         });
     },
@@ -270,13 +258,7 @@ const api = {
             body: JSON.stringify(dietData)
         });
     },
-
-    async generateDietPlan() {
-        return await apiRequest(`${API_ENDPOINTS.diet}generate`, {
-            method: 'POST'
-        });
-    },
-
+    
     async deleteDietPlan() {
         return await apiRequest(API_ENDPOINTS.diet, {
             method: 'DELETE'
@@ -303,7 +285,7 @@ const api = {
     },
     
     async getHealthMetrics() {
-        return await apiRequest(`${API_ENDPOINTS.medicalProfile}/health-metrics`);
+        return await apiRequest(`${API_ENDPOINTS.medicalProfile}/metrics`);
     },
     
     // Equipment
@@ -314,7 +296,7 @@ const api = {
     },
     
     async getEquipmentById(id) {
-        return await apiRequest(`${API_ENDPOINTS.equipment}${id}`);
+        return await apiRequest(`${API_ENDPOINTS.equipment}/${id}`);
     },
     
     async getEquipmentCategories() {
@@ -325,19 +307,6 @@ const api = {
         return await apiRequest(API_ENDPOINTS.equipment, {
             method: 'POST',
             body: JSON.stringify(equipmentData)
-        });
-    },
-
-    async updateEquipment(id, equipmentData) {
-        return await apiRequest(`${API_ENDPOINTS.equipment}${id}`, {
-            method: 'PUT',
-            body: JSON.stringify(equipmentData)
-        });
-    },
-
-    async deleteEquipment(id) {
-        return await apiRequest(`${API_ENDPOINTS.equipment}${id}`, {
-            method: 'DELETE'
         });
     },
     
@@ -449,28 +418,28 @@ const api = {
     },
     
     async getNotification(id) {
-        return await apiRequest(`${API_ENDPOINTS.notifications}${id}`);
+        return await apiRequest(`${API_ENDPOINTS.notifications}/${id}`);
     },
-
+    
     async markNotificationAsRead(id) {
-        return await apiRequest(`${API_ENDPOINTS.notifications}${id}`, {
+        return await apiRequest(`${API_ENDPOINTS.notifications}/${id}`, {
             method: 'PUT',
             body: JSON.stringify({ is_read: true })
         });
     },
-
+    
     async markAllNotificationsAsRead() {
-        return await apiRequest(`${API_ENDPOINTS.notifications}mark-all-read`, {
+        return await apiRequest(`${API_ENDPOINTS.notifications}/mark-all-read`, {
             method: 'POST'
         });
     },
-
+    
     async deleteNotification(id) {
-        return await apiRequest(`${API_ENDPOINTS.notifications}${id}`, {
+        return await apiRequest(`${API_ENDPOINTS.notifications}/${id}`, {
             method: 'DELETE'
         });
     },
-
+    
     async deleteAllNotifications() {
         return await apiRequest(API_ENDPOINTS.notifications, {
             method: 'DELETE'
@@ -485,4 +454,3 @@ window.isLoggedIn = isLoggedIn;
 window.getUserData = getUserData;
 window.setUserData = setUserData;
 window.removeAuthToken = removeAuthToken;
-

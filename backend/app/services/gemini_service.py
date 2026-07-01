@@ -1,6 +1,9 @@
 """
 Gemini AI Service for Fitness Assistant
 """
+"""
+Gemini AI Service for Fitness Assistant
+"""
 import warnings
 warnings.filterwarnings("ignore", category=FutureWarning)
 import google.generativeai as genai
@@ -21,7 +24,7 @@ class GeminiService:
         if self.api_key:
             genai.configure(api_key=self.api_key)
             # Use gemini-pro as it's the most stable and widely available model
-            self.model = genai.GenerativeModel('gemini-2.5-flash-lite')
+            self.model = genai.GenerativeModel('gemini-2.5-flash')
     
     def _get_system_prompt(self, context: Optional[str] = None, available_equipment: Optional[str] = None) -> str:
         """Get the system prompt for the fitness assistant"""
@@ -206,3 +209,4 @@ Please generate a structured daily meal plan (matching the requested number of m
 
 # Singleton instance
 gemini_service = GeminiService()
+
